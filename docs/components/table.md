@@ -194,6 +194,9 @@ Prop `viewStorageKey` включает настройку и сохранени�
 | --- | --- | --- | --- |
 | `columns` | `TableColumn[]` | обязательный | Конфигурация колонок |
 | `dataSource` | `Record[]` | `[]` | Строки таблицы |
+| `rowKey` | `string \| ((record) => Key)` | `key` | Поле или функция для получения стабильного ключа строки |
+| `childrenColumnName` | `string` | `children` | Поле с дочерними строками древовидной таблицы |
+| `expandable` | `ExpandableConfig` | — | Настройки раскрытия строк: `defaultExpandAllRows`, `rowExpandable`, `indentSize`, `columnWidth` и другие |
 | `pagination` | `false \| TablePaginationConfig` | 20 строк, снизу слева | Настройки пагинации; `position` задаёт размещение сверху и/или снизу, `false` отключает пагинацию |
 | `selectable` | `boolean` | `true` | Выбор строк |
 | `selectedObjects` | `TableRecord[]` | `[]` | Выбранные записи; поддерживает `v-model:selected-objects` |
@@ -204,7 +207,7 @@ Prop `viewStorageKey` включает настройку и сохранени�
 | `views` | `TableView[]` | `false` | Предзаполненные настройки отображения колонок |
 | `title` | `string \| null` | `null` | Заголовок |
 
-Доступны слоты `start`, `selectedObjectsActions`, `bodyCell`, `headerCell`, `emptyText`, `expandedRowRender` и `summary`. Слот `start` содержит общие инструменты над таблицей, а `selectedObjectsActions` — действия над выбранными объектами (без параметров слота).
+Доступны слоты `start`, `selectedObjectsActions`, `bodyCell`, `headerCell`, `emptyText`, `expandColumnTitle`, `expandedRowRender` и `summary`. Слот `start` содержит общие инструменты над таблицей, а `selectedObjectsActions` — действия над выбранными объектами (без параметров слота).
 
 ## События
 
@@ -249,3 +252,91 @@ const rows = [
 ```
 
 Если данные используют другое поле, например `nodes`, укажите `children-column-name="nodes"`. Значение по умолчанию — `children`.
+
+
+### Вложенные таблицы с разными столбцами
+
+Если у каждого уровня своя структура данных и свои столбцы, размещайте отдельный `Table` в слоте `expandedRowRender`. Например, демо показывает цепочку «Подразделения → Сотрудники → Задачи → Файлы», где последняя таблица содержит кнопки действий в `bodyCell`.
+
+В отличие от дерева с `children`, вложенная таблица получает собственные `columns`, `dataSource`, пагинацию и настройки выбора. Ниже — пример с двумя уровнями:
+
+```vue
+<script setup lang="ts">
+import { Table } from '@minitwiks/nsmp-vue-components'
+import type { TableColumn, TableRecord } from '@minitwiks/nsmp-vue-components'
+
+const departmentColumns: TableColumn[] = [
+  { title: 'Подразделение', dataIndex: 'name', key: 'name' },
+]
+const employeeColumns: TableColumn[] = [
+  { title: 'Сотрудник', dataIndex: 'fullName', key: 'fullName' },
+  { title: 'Должность', dataIndex: 'position', key: 'position' },
+]
+const departments = [
+  {
+    id: 'development',
+    name: 'Разработка',
+    employees: [
+      { id: 'employee-1', fullName: 'Анна Смирнова', position: 'Frontend-разработчик' },
+    ],
+  },
+  { id: 'design', name: 'Дизайн', employees: [] },
+]
+
+const getEmployees = (record: TableRecord): TableRecord[] =>
+  record.employees as TableRecord[]
+</script>
+
+<template>
+  <Table
+    row-key="id"
+    :columns="departmentColumns"
+    :data-source="departments"
+    :pagination="false"
+    :selectable="false"
+    view-storage-key="departments-table-view"
+    :expandable="{
+      defaultExpandAllRows: true,
+      rowExpandable: record => getEmployees(record).length > 0,
+    }"
+  >
+    <template #expandedRowRender="{ record }">
+      <Table
+        row-key="id"
+        :columns="employeeColumns"
+        :data-source="getEmployees(record)"
+        :pagination="false"
+        :selectable="false"
+        :resizable-columns="false"
+        size="small"
+      />
+    </template>
+  </Table>
+</template>
+```
+
+`rowExpandable` скрывает возможность раскрытия для записей без дочерних данных, а `defaultExpandAllRows` задаёт раскрытие строк при начальном отображении. Для следующих уровней повторите вложение через `expandedRowRender`. Ключи строк должны быть уникальны в пределах соответствующей таблицы.
+
+В примере выбор и пагинация отключены отдельно на каждом уровне. Изменение ширины вложенной таблицы также отключено; если ей нужны сохраняемые настройки столбцов, передайте собственный `viewStorageKey`.
+
+### Слоты раскрытия
+
+| Слот | Параметры | Назначение |
+| --- | --- | --- |
+| `expandedRowRender` | `{ record, index, indent, expanded }` | Содержимое раскрытой строки, в том числе вложенная таблица |
+| `expandColumnTitle` | — | Заголовок столбца с кнопками раскрытия |
+
+Ширину столбца раскрытия можно задать через `expandable.columnWidth`, а заголовок — через слот:
+
+```vue
+<Table
+  :columns="columns"
+  :data-source="rows"
+  :expandable="{ columnWidth: 120 }"
+>
+  <template #expandColumnTitle>Подробности</template>
+  <template #expandedRowRender="{ record }">
+    {{ record.description }}
+  </template>
+</Table>
+```

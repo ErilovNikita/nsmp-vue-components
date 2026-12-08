@@ -29,8 +29,8 @@ const compact = ref(false)
 
 const activeTabGeneral = ref('forms')
 const generalTabs = [
-  { key: 'forms', label: 'Формы' },
-  { key: 'tables', label: 'Таблицы' },
+  { key: 'forms', label: 'Формы', badge: 2 },
+  { key: 'tables', label: 'Таблицы', badge: 3 },
   { key: 'settings', label: 'Настройки' },
   { key: 'docs', label: 'Документация' },
   { key: 'repo', label: 'Репозиторий' },

@@ -7,7 +7,7 @@ export interface TabItem {
   forceRender?: boolean
   key: TabKey
   label: string
-  /** Named slot used for the tab content. Defaults to String(key). */
+  badge?: string | number
   slot?: string
 }
 

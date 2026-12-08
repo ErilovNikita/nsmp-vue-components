@@ -86,7 +86,7 @@ defineExpose({ activeTab, defaultTab, ...exposed })
             :key="String(item.key)"
             :disabled="item.disabled"
             :force-render="item.forceRender"
-            :tab="item.label"
+            :tab="item.badge ? `${item.label} (${String(item.badge)})` : item.label"
           >
             <slot
               :name="item.slot ?? String(item.key)"
