@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const items = [
   { key: 'overview', label: 'Обзор' },
-  { key: 'history', label: 'История' },
+  { key: 'history', label: 'История', badge: 3 },
   { key: 'settings', label: 'Настройки', disabled: true },
 ]
 </script>
@@ -17,10 +17,10 @@ const items = [
 <div class="demo">
   <Tabs :items="items">
     <template #overview>
-      <p style="margin: 10px;">Общая информация об объекте.</p>
+      <div class="section">Общая информация об объекте.</div>
     </template>
     <template #history>
-      <p style="margin: 10px;">История изменений.</p>
+      <div class="section">История изменений.</div>
     </template>
   </Tabs>
 </div>
@@ -31,7 +31,7 @@ import { Tabs } from '@minitwiks/nsmp-vue-components'
 
 const items = [
   { key: 'overview', label: 'Обзор' },
-  { key: 'history', label: 'История' },
+  { key: 'history', label: 'История', badge: 3 },
   { key: 'settings', label: 'Настройки', disabled: true },
 ]
 </script>
@@ -39,14 +39,39 @@ const items = [
 <template>
   <Tabs :items="items">
     <template #overview>
-      <p style="margin: 10px;">Общая информация об объекте.</p>
+      <div class="section">Общая информация об объекте.</div>
     </template>
     <template #history>
-      <p style="margin: 10px;">История изменений.</p>
+      <div class="section">История изменений.</div>
     </template>
   </Tabs>
 </template>
+
+<style scoped>
+.section {
+  padding: 15px;
+}
+</style>
 ```
+
+## Значение рядом с подписью вкладки
+
+Поле `badge` в элементе `items` принимает строку или число. Значение отображается в скобках после `label`: например, `{ key: 'history', label: 'История', badge: 3 }` создаёт подпись «История (3)». В примере выше показана такая вкладка.
+
+Это часть текстовой подписи, а не отдельный компонент Badge. Число `0`, пустая строка и отсутствие `badge` оставляют только `label`; строка `'0'` отображается как `(0)`.
+
+### Поля TabItem
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| `key` | `string \| number` | Обязательный ключ вкладки |
+| `label` | `string` | Обязательная подпись вкладки |
+| `badge` | `string \| number` | Дополнительное значение в скобках после подписи |
+| `disabled` | `boolean` | Отключает вкладку |
+| `forceRender` | `boolean` | Рендерит содержимое до первого открытия вкладки |
+| `slot` | `string` | Имя слота содержимого; по умолчанию `String(key)` |
+
+Содержимое вкладки передавайте через соответствующий именованный слот. Например, для `{ key: 'history', label: 'История', slot: 'historyContent' }` используйте `<template #historyContent>`. Слот получает `{ active, item }`; обычное содержимое без именованного слота не выводится.
 
 ## Активная вкладка
 
@@ -85,3 +110,10 @@ const activeTab = ref('history')
 | `tabPosition` | Ant Tabs position | `'top'` |
 
 Методы `set(key)` и `home()` доступны через template ref. Компонент отправляет `change`, `tabClick` и `update:activeKey`.
+
+
+<style scoped>
+.section {
+  padding: 15px;
+}
+</style>
